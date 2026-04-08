@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora LCA/LCI vs CDB</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f4ef;
+      color: #1a1a18;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #1a1a18;
+      margin-bottom: 0.4rem;
+    }
+
+    .header p {
+      font-size: 0.95rem;
+      color: #5f5e5a;
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    .badge-isento {
+      display: inline-block;
+      background: #eaf3de;
+      color: #3b6d11;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .badge-ir {
+      display: inline-block;
+      background: #faeeda;
+      color: #854f0b;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 0.5px solid #d3d1c7;
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1a1a18;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .icon-green { background: #eaf3de; }
+    .icon-blue  { background: #e6f1fb; }
+    .icon-amber { background: #faeeda; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #5f5e5a;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .field .hint {
+      font-size: 0.75rem;
+      color: #888780;
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap .prefix,
+    .input-wrap .suffix {
+      position: absolute;
+      font-size: 0.9rem;
+      color: #888780;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .input-wrap .prefix { left: 10px; }
+    .input-wrap .suffix { right: 10px; }
+
+    .input-wrap input {
+      width: 100%;
+      height: 42px;
+      border: 0.5px solid #b4b2a9;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #1a1a18;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-wrap input:focus { border-color: #378add; }
+    .input-wrap.has-prefix input { padding-left: 28px; }
+    .input-wrap.has-suffix input { padding-right: 36px; padding-left: 12px; }
+    .input-wrap.plain input { padding: 0 12px; }
+
+    .btn-calc {
+      margin-top: 1.5rem;
+      background: #185fa5;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-calc:hover { background: #0c447c; }
+    .btn-calc:active { transform: scale(0.98); }
+
+    .info-box {
+      background: #e6f1fb;
+      border-left: 3px solid #185fa5;
+      border-radius: 0 8px 8px 0;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-box p {
+      font-size: 0.85rem;
+      color: #0c447c;
+      line-height: 1.6;
+    }
+
+    .info-box p + p { margin-top: 6px; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric {
+      background: #f5f4ef;
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .metric .label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #888780;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .metric .value {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1a1a18;
+    }
+
+    .metric .value.green { color: #3b6d11; }
+    .metric .value.blue  { color: #185fa5; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      background: #f5f4ef;
+      color: #5f5e5a;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid #d3d1c7;
+      white-space: nowrap;
+    }
+
+    tbody tr { border-bottom: 0.5px solid #e8e6df; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafaf7; }
+
+    tbody td {
+      padding: 12px 14px;
+      color: #1a1a18;
+      vertical-align: middle;
+    }
+
+    .prazo-label {
+      font-weight: 600;
+      color: #1a1a18;
+    }
+
+    .prazo-sub {
+      font-size: 0.75rem;
+      color: #888780;
+      margin-top: 2px;
+    }
+
+    .tag-aliq {
+      display: inline-block;
+      background: #faeeda;
+      color: #854f0b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    .tag-cdi {
+      display: inline-block;
+      background: #e6f1fb;
+      color: #185fa5;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+
+    .render-row td:first-child { padding-left: 14px; }
+
+    .val-main {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1a1a18;
+    }
+
+    .val-sub {
+      font-size: 0.78rem;
+      color: #639922;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .val-sub.orange { color: #854f0b; }
+
+    .advantage {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .adv-green { background: #eaf3de; color: #3b6d11; }
+    .adv-red   { background: #fcebeb; color: #a32d2d; }
+    .adv-neu   { background: #f1efe8; color: #5f5e5a; }
+
+    .results-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1a1a18;
+      margin-bottom: 0.4rem;
+    }
+
+    .results-sub {
+      font-size: 0.85rem;
+      color: #5f5e5a;
+      margin-bottom: 1.2rem;
+    }
+
+    #results-section { display: none; }
+
+    .divider {
+      border: none;
+      border-top: 0.5px solid #d3d1c7;
+      margin: 1.5rem 0;
+    }
+
+    .footnote {
+      font-size: 0.78rem;
+      color: #888780;
+      line-height: 1.6;
+      margin-top: 1rem;
+    }
+
+    .footnote strong { color: #5f5e5a; }
+
+    @media (max-width: 600px) {
+      body { padding: 1rem 0.75rem; }
+      .header h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Calculadora LCA/LCI × CDB
+      <span class="badge-isento">LCA/LCI: isento de IR</span>
+      <span class="badge-ir">CDB: IR regressivo</span>
+    </h1>
+    <p>
+      Compare o rendimento líquido de uma LCA ou LCI — totalmente isenta de Imposto de Renda —
+      com o rendimento equivalente que um CDB precisaria oferecer para igualar o resultado, considerando
+      a tabela regressiva de IR e o CDI derivado da Selic.
+    </p>
+  </div>
+
+  <div class="info-box">
+    <p><strong>Como funciona o cálculo?</strong> O CDI é estimado em 99% da Taxa Selic informada. A LCA/LCI rende
+    o percentual do CDI sem desconto de IR. O CDB equivalente é aquele cujo rendimento bruto,
+    após o desconto de IR conforme o prazo, resulta no mesmo valor líquido da LCA/LCI.</p>
+    <p>Fórmula: <strong>%CDB equivalente = % LCA ÷ (1 − alíquota IR)</strong></p>
+  </div>
+
+  <!-- INPUTS -->
+  <div class="card">
+    <h2>
+      <span class="icon icon-blue">⚙️</span>
+      Parâmetros da simulação
+    </h2>
+    <div class="form-grid">
+      <div class="field">
+        <label>Valor investido</label>
+        <div class="input-wrap has-prefix">
+          <span class="prefix">R$</span>
+          <input type="number" id="valor" value="10000" min="100" step="100" />
+        </div>
+        <p class="hint">Capital inicial aplicado</p>
+      </div>
+
+      <div class="field">
+        <label>Taxa Selic (% a.a.)</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="selic" value="14.5" min="0.1" max="50" step="0.25" />
+          <span class="suffix">%</span>
+        </div>
+        <p class="hint">CDI = 99% da Selic</p>
+      </div>
+
+      <div class="field">
+        <label>LCA/LCI — % do CDI</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="pctLca" value="93" min="50" max="150" step="0.5" />
+          <span class="suffix">%</span>
+        </div>
+        <p class="hint">Ex: 92 significa 92% do CDI</p>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calcular()">Calcular equivalência →</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-section">
+    <div class="card">
+      <p class="results-title" id="res-title">Resultado</p>
+      <p class="results-sub" id="res-sub"></p>
+
+      <div class="metrics-grid" id="metrics-grid"></div>
+
+      <hr class="divider" />
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Prazo de resgate</th>
+              <th>Alíquota IR</th>
+              <th>CDB equivalente</th>
+              <th>Rend. anual bruto / líquido</th>
+              <th>Rend. mensal bruto / líquido</th>
+              <th>Ganho vs LCA</th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+
+      <p class="footnote">
+        <strong>* Rendimento anual</strong>: calculado sobre o valor investido para 1 ano (365 dias). 
+        <strong>Rendimento mensal</strong>: estimativa de 1/12 do rendimento anual (regime linear aproximado).
+        O IR é descontado apenas no momento do resgate.
+        <strong>CDB equivalente</strong>: percentual mínimo do CDI que o CDB deve oferecer para que, após o IR do prazo correspondente, o rendimento líquido seja igual ao da LCA/LCI.
+      </p>
+    </div>
+  </div>
+
+  <div class="card" id="card-grafico" style="display:none">
+    <h2>
+      <span class="icon icon-blue">📈</span>
+      Evolução do capital — 10 anos (mensal)
+    </h2>
+    <p style="font-size:0.85rem;color:#5f5e5a;margin-bottom:1.2rem;line-height:1.6">
+      Projeção do capital acumulado mês a mês por juros compostos. O CDB considera IR de 22,5% sobre o rendimento
+      a cada resgate semestral (até 180 dias), reinvestindo o líquido. A LCA/LCI cresce sem desconto de IR.
+    </p>
+    <div style="position:relative;height:380px">
+      <canvas id="grafico-evolucao"></canvas>
+    </div>
+    <p class="footnote" style="margin-top:1rem">
+      <strong>CDB</strong>: capital reinvestido a cada 6 meses com 22,5% de IR sobre o rendimento do período.
+      <strong>LCA/LCI</strong>: juros compostos sem IR em nenhum momento.
+      Simulação assume taxas constantes — não considera variação futura da Selic.
+    </p>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const faixas = [
+    { label: "Até 180 dias",              sub: "até 6 meses",        aliq: 0.225, dias: 180  },
+    { label: "De 181 a 360 dias",         sub: "6 a 12 meses",       aliq: 0.20,  dias: 360  },
+    { label: "De 361 a 720 dias",         sub: "12 a 24 meses",      aliq: 0.175, dias: 720  },
+    { label: "Acima de 720 dias",         sub: "mais de 24 meses",   aliq: 0.15,  dias: 721  },
+  ];
+
+  function fmt(n, dec = 2) {
+    return n.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function fmtBRL(n) {
+    return "R$ " + fmt(n, 2);
+  }
+
+  function calcular() {
+    const valor   = parseFloat(document.getElementById("valor").value) || 10000;
+    const selic   = parseFloat(document.getElementById("selic").value) || 14.5;
+    const pctLca  = parseFloat(document.getElementById("pctLca").value) || 93;
+
+    const cdi     = selic * 0.99;
+    const taxaLca = (pctLca / 100) * (cdi / 100);
+
+    // Rendimentos LCA (anuais, referência 1 ano)
+    const rendLcaAnual  = valor * taxaLca;
+    const rendLcaMensal = rendLcaAnual / 12;
+
+    // Atualiza título
+    document.getElementById("res-title").textContent =
+      `LCA/LCI de ${fmt(pctLca, 1)}% do CDI — equivalências por faixa de IR`;
+    document.getElementById("res-sub").textContent =
+      `Selic: ${fmt(selic, 2)}% a.a. · CDI estimado: ${fmt(cdi, 4)}% a.a. · Valor: ${fmtBRL(valor)}`;
+
+    // Métricas resumidas
+    const mg = document.getElementById("metrics-grid");
+    mg.innerHTML = `
+      <div class="metric">
+        <div class="label">CDI estimado</div>
+        <div class="value blue">${fmt(cdi, 4)}% a.a.</div>
+      </div>
+      <div class="metric">
+        <div class="label">Taxa LCA/LCI</div>
+        <div class="value blue">${fmt(taxaLca * 100, 4)}% a.a.</div>
+      </div>
+      <div class="metric">
+        <div class="label">Rend. anual líquido LCA</div>
+        <div class="value green">${fmtBRL(rendLcaAnual)}</div>
+      </div>
+      <div class="metric">
+        <div class="label">Rend. mensal líquido LCA</div>
+        <div class="value green">${fmtBRL(rendLcaMensal)}</div>
+      </div>
+      <div class="metric">
+        <div class="label">CDB 100% CDI — anual líquido</div>
+        <div class="value" style="color:#854f0b">${fmtBRL(valor * (cdi/100) * (1 - 0.225))}</div>
+        <div style="font-size:0.75rem;color:#888780;margin-top:3px">bruto ${fmtBRL(valor * (cdi/100))} · IR 22,5%</div>
+      </div>
+      <div class="metric">
+        <div class="label">CDB 100% CDI — mensal líquido</div>
+        <div class="value" style="color:#854f0b">${fmtBRL(valor * (cdi/100) * (1 - 0.225) / 12)}</div>
+        <div style="font-size:0.75rem;color:#888780;margin-top:3px">até 180 dias · IR 22,5%</div>
+      </div>
+    `;
+
+    // Tabela
+    const tbody = document.getElementById("result-body");
+    tbody.innerHTML = "";
+
+    faixas.forEach(f => {
+      // CDB equivalente: pctLca / (1 - aliq) para ter mesmo líquido
+      const pctCdbEq = pctLca / (1 - f.aliq);
+      const taxaCdb  = (pctCdbEq / 100) * (cdi / 100);
+
+      const rendCdbBrutoAnual  = valor * taxaCdb;
+      const rendCdbLiqAnual    = rendCdbBrutoAnual * (1 - f.aliq);
+      const rendCdbBrutoMensal = rendCdbBrutoAnual / 12;
+      const rendCdbLiqMensal   = rendCdbLiqAnual / 12;
+
+      const diffAnual = rendCdbLiqAnual - rendLcaAnual;
+      const advClass  = Math.abs(diffAnual) < 0.01 ? "adv-neu" : (diffAnual >= 0 ? "adv-green" : "adv-red");
+      const advTxt    = Math.abs(diffAnual) < 0.01 ? "= empate" : (diffAnual > 0 ? `+ ${fmtBRL(diffAnual)}` : `${fmtBRL(diffAnual)}`);
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <div class="prazo-label">${f.label}</div>
+          <div class="prazo-sub">${f.sub}</div>
+        </td>
+        <td><span class="tag-aliq">${fmt(f.aliq * 100, 1)}%</span></td>
+        <td><span class="tag-cdi">${fmt(pctCdbEq, 2)}% do CDI</span></td>
+        <td>
+          <div class="val-main">${fmtBRL(rendCdbBrutoAnual)} bruto</div>
+          <div class="val-sub">${fmtBRL(rendCdbLiqAnual)} líquido</div>
+        </td>
+        <td>
+          <div class="val-main">${fmtBRL(rendCdbBrutoMensal)} bruto</div>
+          <div class="val-sub">${fmtBRL(rendCdbLiqMensal)} líquido</div>
+        </td>
+        <td><span class="advantage ${advClass}">${advTxt}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Adiciona linha da LCA para referência
+    const trLca = document.createElement("tr");
+    trLca.style.background = "#eaf3de";
+    trLca.innerHTML = `
+      <td colspan="2">
+        <div class="prazo-label" style="color:#3b6d11">✓ LCA/LCI (referência) — isenta de IR em qualquer prazo</div>
+      </td>
+      <td><span class="tag-cdi" style="background:#eaf3de;color:#3b6d11">${fmt(pctLca, 1)}% do CDI</span></td>
+      <td>
+        <div class="val-main">${fmtBRL(rendLcaAnual)} líquido</div>
+        <div class="val-sub" style="color:#3b6d11">100% líquido, sem IR</div>
+      </td>
+      <td>
+        <div class="val-main">${fmtBRL(rendLcaMensal)} líquido</div>
+        <div class="val-sub" style="color:#3b6d11">100% líquido, sem IR</div>
+      </td>
+      <td><span class="advantage adv-neu">base</span></td>
+    `;
+    tbody.appendChild(trLca);
+
+    document.getElementById("results-section").style.display = "block";
+    document.getElementById("results-section").scrollIntoView({ behavior: "smooth", block: "start" });
+
+    // Gráfico
+    renderGrafico(valor, taxaLca, cdi);
+  }
+
+  let chartInstance = null;
+
+  function renderGrafico(valor, taxaLca, cdi) {
+    const meses = 120;
+    const taxaCdb100Mensal = cdi / 100 / 12;
+    const taxaLcaMensal    = taxaLca / 12;
+    const IR = 0.225;
+
+    const labelsX = [];
+    const dadosLca = [];
+    const dadosCdb = [];
+
+    let capitalLca = valor;
+    let capitalCdb = valor;
+
+    for (let m = 1; m <= meses; m++) {
+      const ano  = Math.floor((m - 1) / 12) + 1;
+      const mes  = ((m - 1) % 12) + 1;
+      labelsX.push(`Ano ${ano} M${mes}`);
+
+      // LCA: juros compostos mensais sem IR
+      capitalLca = capitalLca * (1 + taxaLcaMensal);
+      dadosLca.push(parseFloat(capitalLca.toFixed(2)));
+
+      // CDB: a cada 6 meses desconta IR sobre o rendimento do semestre, reinveste
+      const capitalAntesMes = capitalCdb;
+      capitalCdb = capitalCdb * (1 + taxaCdb100Mensal);
+      if (m % 6 === 0) {
+        const rendimento = capitalCdb - (m === 6 ? valor : dadosCdb[m - 7]);
+        const irPago = Math.max(0, rendimento * IR);
+        capitalCdb = capitalCdb - irPago;
+      }
+      dadosCdb.push(parseFloat(capitalCdb.toFixed(2)));
+    }
+
+    const ctx = document.getElementById("grafico-evolucao").getContext("2d");
+    if (chartInstance) chartInstance.destroy();
+
+    document.getElementById("card-grafico").style.display = "block";
+
+    chartInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labelsX,
+        datasets: [
+          {
+            label: "LCA/LCI (isento de IR)",
+            data: dadosLca,
+            borderColor: "#1d9e75",
+            backgroundColor: "rgba(29,158,117,0.08)",
+            borderWidth: 2.5,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.3,
+            fill: true,
+          },
+          {
+            label: "CDB 100% CDI (IR 22,5% semestral)",
+            data: dadosCdb,
+            borderColor: "#185fa5",
+            backgroundColor: "rgba(24,95,165,0.06)",
+            borderWidth: 2.5,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.3,
+            fill: true,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: {
+            position: "top",
+            labels: { font: { size: 13 }, padding: 20, usePointStyle: true, pointStyleWidth: 12 }
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                const v = ctx.parsed.y;
+                return ` ${ctx.dataset.label}: R$ ${v.toLocaleString("pt-BR", {minimumFractionDigits:2,maximumFractionDigits:2})}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              maxTicksLimit: 20,
+              callback: function(val, idx) {
+                return (idx + 1) % 12 === 0 ? `Ano ${Math.floor((idx+1)/12)}` : "";
+              },
+              font: { size: 11 },
+              color: "#888780"
+            },
+            grid: { color: "rgba(0,0,0,0.05)" }
+          },
+          y: {
+            ticks: {
+              callback: v => "R$ " + (v/1000).toFixed(0) + "k",
+              font: { size: 11 },
+              color: "#888780"
+            },
+            grid: { color: "rgba(0,0,0,0.05)" }
+          }
+        }
+      }
+    });
+  }
+
+  // Calcular ao carregar para mostrar exemplo
+  window.addEventListener("load", calcular);
+</script>
+</body>
+</html>
